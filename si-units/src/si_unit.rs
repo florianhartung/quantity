@@ -1,5 +1,5 @@
 use crate::QuantityError;
-use std::ops::{Div, DivAssign, Mul, MulAssign, Rem};
+use core::ops::{Div, DivAssign, Mul, MulAssign, Rem};
 
 /// Representation of a unit as a combination of SI base units.
 #[derive(Hash, PartialEq, Eq, Debug, Clone, Copy)]

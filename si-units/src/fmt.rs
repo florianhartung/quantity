@@ -1,9 +1,9 @@
 use super::*;
+use alloc::collections::HashMap;
+use core::cmp::Ordering;
+use core::fmt;
+use core::sync::LazyLock;
 use regex::Regex;
-use std::cmp::Ordering;
-use std::collections::HashMap;
-use std::fmt;
-use std::sync::LazyLock;
 
 macro_rules! impl_fmt {
     ($trt:path) => {

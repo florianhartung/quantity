@@ -1,6 +1,8 @@
 use super::Quantity;
 #[cfg(feature = "approx")]
 use approx::{AbsDiffEq, RelativeEq};
+use core::marker::PhantomData;
+use core::ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Neg, Sub, SubAssign};
 #[cfg(feature = "nalgebra")]
 use nalgebra::allocator::Allocator;
 #[cfg(feature = "nalgebra")]
@@ -10,9 +12,7 @@ use ndarray::{Array, ArrayBase, Data, DataMut, DataOwned, Dimension};
 #[cfg(feature = "num-dual")]
 use num_dual::DualNum;
 use num_traits::{Inv, Signed};
-use std::marker::PhantomData;
-use std::ops::{Add, AddAssign, Div, DivAssign, Mul, MulAssign, Neg, Sub, SubAssign};
-use typenum::{Diff, Integer, Negate, P2, P3, Prod, Quot, Sum};
+use typenum::{Diff, Integer, Negate, Prod, Quot, Sum, P2, P3};
 
 // Multiplication
 impl<T1, T2, U1, U2> Mul<Quantity<T2, U2>> for Quantity<T1, U1>
@@ -364,94 +364,8 @@ where
     }
 }
 
-#[cfg(not(feature = "num-dual"))]
-impl<U> Quantity<f64, U> {
-    /// Calculate the integer power of self.
-    ///
-    /// # Example
-    /// ```
-    /// # use quantity::METER;
-    /// # use approx::assert_relative_eq;
-    /// # use typenum::P2;
-    /// let x = 3.0 * METER;
-    /// assert_relative_eq!(x.powi::<P2>(), 9.0 * METER * METER);
-    /// ```
-    pub fn powi<E: Integer>(self) -> Quantity<f64, Prod<U, E>>
-    where
-        U: Mul<E>,
-    {
-        Quantity(self.0.powi(E::I32), PhantomData)
-    }
-
-    /// Calculate the square root of self.
-    ///
-    /// # Example
-    /// ```
-    /// # use quantity::METER;
-    /// # use approx::assert_relative_eq;
-    /// let x = 9.0 * METER * METER;
-    /// assert_relative_eq!(x.sqrt(), 3.0 * METER);
-    /// ```
-    pub fn sqrt(self) -> Quantity<f64, Quot<U, P2>>
-    where
-        U: Div<P2>,
-    {
-        Quantity(self.0.sqrt(), PhantomData)
-    }
-
-    /// Calculate the cubic root of self.
-    ///
-    /// # Example
-    /// ```
-    /// # use quantity::METER;
-    /// # use approx::assert_relative_eq;
-    /// let x = 27.0 * METER * METER * METER;
-    /// assert_relative_eq!(x.cbrt(), 3.0 * METER);
-    /// ```
-    pub fn cbrt(self) -> Quantity<f64, Quot<U, P3>>
-    where
-        U: Div<P3>,
-    {
-        Quantity(self.0.cbrt(), PhantomData)
-    }
-
-    /// Calculate the integer root of self.
-    ///
-    /// # Example
-    /// ```
-    /// # use quantity::METER;
-    /// # use approx::assert_relative_eq;
-    /// # use typenum::P4;
-    /// let x = 81.0 * METER * METER * METER * METER;
-    /// assert_relative_eq!(x.root::<P4>(), 3.0 * METER);
-    /// ```
-    pub fn root<R: Integer>(self) -> Quantity<f64, Quot<U, R>>
-    where
-        U: Div<R>,
-    {
-        Quantity(self.0.powf(1.0 / R::I32 as f64), PhantomData)
-    }
-}
-
 #[cfg(feature = "num-dual")]
 impl<D: DualNum<f64>, U> Quantity<D, U> {
-    /// Calculate the integer power of self.
-    ///
-    /// # Example
-    /// ```
-    /// # use quantity::METER;
-    /// # use approx::assert_relative_eq;
-    /// # use typenum::P2;
-    /// let x = 3.0 * METER;
-    /// assert_relative_eq!(x.powi::<P2>(), 9.0 * METER * METER);
-    /// ```
-    pub fn powi<E: Integer>(self) -> Quantity<D, Prod<U, E>>
-    where
-        U: Mul<E>,
-    {
-        Quantity(self.0.powi(E::I32), PhantomData)
-    }
-
     /// Calculate the square root of self.
     ///
     /// # Example
@@ -503,21 +417,6 @@ impl<D: DualNum<f64>, U> Quantity<D, U> {
 }
 
 impl<T, U> Quantity<T, U> {
-    /// Return the absolute value of `self`.
-    ///
-    /// # Example
-    /// ```
-    /// # use quantity::KELVIN;
-    /// # use approx::assert_relative_eq;
-    /// let t = -50.0 * KELVIN;
-    /// assert_relative_eq!(t.abs(), &(50.0 * KELVIN));
-    pub fn abs(self) -> Self
-    where
-        T: Signed,
-    {
-        Self(self.0.abs(), PhantomData)
-    }
-
     /// Return the multiplicative inverse of `self`.
     ///
     /// # Example
@@ -598,7 +497,7 @@ impl<T: PartialEq, U> PartialEq for Quantity<T, U> {
 }
 
 impl<T: PartialOrd, U> PartialOrd for Quantity<T, U> {
-    fn partial_cmp(&self, other: &Self) -> Option<std::cmp::Ordering> {
+    fn partial_cmp(&self, other: &Self) -> Option<core::cmp::Ordering> {
         self.0.partial_cmp(&other.0)
     }
 }

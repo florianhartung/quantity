@@ -140,13 +140,17 @@
 //! ```
 //! ## Feature flags
 //! Interoperability with other crates can be achieved by activating the following features:
+#![no_std]
 #![doc = document_features::document_features!()]
 #![warn(clippy::all)]
+
+extern crate alloc;
+
+use core::marker::PhantomData;
+use core::ops::{Deref, Div, Mul};
 #[cfg(feature = "ndarray")]
 use ndarray::{Array, ArrayBase, Data, Dimension};
-use std::marker::PhantomData;
-use std::ops::{Deref, Div, Mul};
-use typenum::{ATerm, Diff, Integer, N1, N2, Negate, P1, P3, Quot, Sum, TArr, Z0};
+use typenum::{ATerm, Diff, Integer, Negate, Quot, Sum, TArr, N1, N2, P1, P3, Z0};
 
 #[cfg(feature = "num-dual")]
 pub mod ad;
@@ -156,8 +160,6 @@ mod fmt;
 #[cfg(feature = "nalgebra")]
 mod nalgebra;
 mod ops;
-#[cfg(feature = "python")]
-mod python;
 
 pub type SIUnit<T, L, M, I, THETA, N, J> =
     TArr<T, TArr<L, TArr<M, TArr<I, TArr<THETA, TArr<N, TArr<J, ATerm>>>>>>>;
@@ -452,37 +454,7 @@ pub type Angle<T = f64> = Quantity<T, Radians>;
 /// Angle unit radians $\\left(\text{rad}\\right)$
 pub const RADIANS: Angle = Quantity(1.0, PhantomData);
 /// Angle unit degrees $\\left(1°=\\frac{\\pi}{180}\text{rad}\\right)$
-pub const DEGREES: Angle = Quantity(std::f64::consts::PI / 180., PhantomData);
-
-impl Angle {
-    pub fn sin(self) -> f64 {
-        self.0.sin()
-    }
-
-    pub fn cos(self) -> f64 {
-        self.0.cos()
-    }
-
-    pub fn tan(self) -> f64 {
-        self.0.tan()
-    }
-
-    pub fn asin(x: f64) -> Self {
-        Quantity(x.asin(), PhantomData)
-    }
-
-    pub fn acos(x: f64) -> Self {
-        Quantity(x.acos(), PhantomData)
-    }
-
-    pub fn atan(x: f64) -> Self {
-        Quantity(x.atan(), PhantomData)
-    }
-
-    pub fn atan2(y: f64, x: f64) -> Self {
-        Quantity(y.atan2(x), PhantomData)
-    }
-}
+pub const DEGREES: Angle = Quantity(core::f64::consts::PI / 180., PhantomData);
 
 impl<T> Dimensionless<T> {
     /// Return the value of a dimensionless quantity.

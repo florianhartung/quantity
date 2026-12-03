@@ -1,10 +1,10 @@
 use super::Quantity;
-use nalgebra::{DefaultAllocator, Dim, OMatrix, OVector, U1, allocator::Allocator};
+use core::ops::Sub;
+use nalgebra::{allocator::Allocator, DefaultAllocator, Dim, OMatrix, OVector, U1};
 use num_dual::{
     Dual, Dual2, Dual2Vec, Dual3, DualNum, DualStruct, DualVec, Gradients, HyperDual, HyperDualVec,
     HyperHyperDual, Real,
 };
-use std::ops::Sub;
 use typenum::Diff;
 
 impl<D, F, T: DualStruct<D, F>, U> DualStruct<D, F> for Quantity<T, U> {
@@ -338,9 +338,9 @@ where
 #[cfg(test)]
 mod test_num_dual {
     use super::*;
-    use crate::{Area, Length, METER, Temperature, Volume};
+    use crate::{Area, Length, Temperature, Volume, METER};
     use approx::assert_relative_eq;
-    use nalgebra::{SMatrix, SVector, vector};
+    use nalgebra::{vector, SMatrix, SVector};
     use num_dual::{Dual64, ImplicitDerivative, ImplicitFunction};
     use typenum::{P2, P3};
 

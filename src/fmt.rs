@@ -1,23 +1,22 @@
 use super::*;
+use alloc::{borrow::ToOwned, string::String, vec::Vec};
+use core::fmt;
 #[cfg(feature = "ndarray")]
 use ndarray::{Array, Dimension};
-use std::collections::HashMap;
-use std::fmt;
-use std::sync::LazyLock;
-use typenum::{N1, N2, N3, P2, P3, P4, Quot};
+use typenum::{Quot, N1, N2, N3, P2, P3, P4};
 
 const UNIT_SYMBOLS: [&str; 7] = ["s", "m", "kg", "A", "K", "mol", "cd"];
 
 impl<
-    Inner: fmt::Debug,
-    T: Integer,
-    L: Integer,
-    M: Integer,
-    I: Integer,
-    THETA: Integer,
-    N: Integer,
-    J: Integer,
-> fmt::Debug for Quantity<Inner, SIUnit<T, L, M, I, THETA, N, J>>
+        Inner: fmt::Debug,
+        T: Integer,
+        L: Integer,
+        M: Integer,
+        I: Integer,
+        THETA: Integer,
+        N: Integer,
+        J: Integer,
+    > fmt::Debug for Quantity<Inner, SIUnit<T, L, M, I, THETA, N, J>>
 {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         self.0.fmt(f)?;
@@ -27,7 +26,7 @@ impl<
             .filter_map(|(&u, &s)| match u {
                 0 => None,
                 1 => Some(s.to_owned()),
-                _ => Some(format!("{s}^{u}")),
+                _ => Some(alloc::format!("{s}^{u}")),
             })
             .collect::<Vec<String>>()
             .join(" ");
@@ -155,40 +154,8 @@ impl_fmt!(N1, Z0, P1, Z0, Z0, Z0, GS, "g/s", Some(MEGA));
 impl_fmt!(N1, N2, P1, Z0, Z0, Z0, GS / M2, "g/m²/s", Some(MEGA));
 
 fn get_prefix(value: f64, has_prefix: Option<f64>) -> (f64, &'static str) {
-    if let Some(p) = has_prefix {
-        let abs_value = value.abs();
-        let e: i8 = if abs_value > PICO && abs_value < p {
-            (abs_value.log10().floor() as i8).div_euclid(3) * 3
-        } else {
-            0
-        };
-        let prefix = 10.0f64.powi(e as i32);
-        return (value / prefix, PREFIX_SYMBOLS.get(&e).unwrap());
-    }
     (value, "")
 }
-
-static PREFIX_SYMBOLS: LazyLock<HashMap<i8, &'static str>> = LazyLock::new(|| {
-    let mut m = HashMap::new();
-    m.insert(0, " ");
-    m.insert(-24, "y");
-    m.insert(-21, "z");
-    m.insert(-18, "a");
-    m.insert(-15, "f");
-    m.insert(-12, "p");
-    m.insert(-9, "n");
-    m.insert(-6, "µ");
-    m.insert(-3, "m");
-    m.insert(3, "k");
-    m.insert(6, "M");
-    m.insert(9, "G");
-    m.insert(12, "T");
-    m.insert(15, "P");
-    m.insert(18, "E");
-    m.insert(21, "Z");
-    m.insert(24, "Y");
-    m
-});
 
 impl fmt::Display for Angle {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {

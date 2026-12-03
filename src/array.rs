@@ -1,13 +1,13 @@
 use super::Quantity;
+use core::iter::FromIterator;
+use core::marker::PhantomData;
+use core::ops::{Add, Mul, Sub};
 use ndarray::iter::LanesMut;
 use ndarray::{
     Array, Array1, ArrayBase, ArrayView, Axis, Data, DataMut, Dimension, NdIndex, RemoveAxis,
     ShapeBuilder,
 };
 use num_traits::Zero;
-use std::iter::FromIterator;
-use std::marker::PhantomData;
-use std::ops::{Add, Mul, Sub};
 
 impl<T: Copy, U> Quantity<Array1<T>, U> {
     /// Create a one-dimensional array from a vector of scalar quantities.
